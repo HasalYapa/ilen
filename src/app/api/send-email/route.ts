@@ -5,22 +5,27 @@ export async function POST(request: Request) {
   try {
     const { user_name, user_email, message } = await request.json();
 
-    // Create a transporter using SMTP settings from environment variables
+    if (!process.env.SMTP_HOST || !process.env.SMTP_PORT || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      return NextResponse.json(
+        { success: false, message: 'Server configuration error.' },
+        { status: 500 }
+      );
+    }
+
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT),
-      secure: Number(process.env.SMTP_PORT) === 465, // true for 465, false for other ports
+      secure: Number(process.env.SMTP_PORT) === 465,
       auth: {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASS,
       },
     });
 
-    // Email options
     const mailOptions = {
-      from: `"${user_name}" <${process.env.SMTP_USER}>`, // Use SMTP_USER for 'from' to avoid being flagged as spam
+      from: `"${user_name}" <${process.env.SMTP_USER}>`,
       to: process.env.RECEIVER_EMAIL,
-      replyTo: user_email, // Set replyTo as the user's email
+      replyTo: user_email,
       subject: `New Message from Contact Form - ${user_name}`,
       text: `Name: ${user_name}\nEmail: ${user_email}\n\nMessage:\n${message}`,
       html: `
@@ -35,14 +40,13 @@ export async function POST(request: Request) {
       `,
     };
 
-    // Send email
     await transporter.sendMail(mailOptions);
 
     return NextResponse.json({ success: true, message: 'Email sent successfully!' }, { status: 200 });
   } catch (error: any) {
     console.error('Error sending email:', error);
     return NextResponse.json(
-      { success: false, message: 'Failed to send email.', error: error.message },
+      { success: false, message: 'Failed to send email.' },
       { status: 500 }
     );
   }

@@ -508,8 +508,8 @@ function EmailJSContactForm() {
           type="submit"
           disabled={isSending}
           className={`font-bold py-3 rounded mt-2 transition-all ${isSending
-              ? "bg-gray-500 cursor-not-allowed text-gray-200"
-              : "bg-[#e09e3e] hover:bg-[#c98d34] text-black"
+            ? "bg-gray-500 cursor-not-allowed text-gray-200"
+            : "bg-[#e09e3e] hover:bg-[#c98d34] text-black"
             }`}
         >
           {isSending ? "SENDING..." : "SEND MESSAGE"}
